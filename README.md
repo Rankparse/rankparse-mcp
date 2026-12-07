@@ -1,6 +1,6 @@
 # RankParse API
 
-SEO & Search Operations platform for developers, agencies, and AI agents — combining pre-processed [Common Crawl](https://commoncrawl.org/) link/domain intelligence updated quarterly, **157 MCP tools**, **6 guided SEO Playbooks**, **multi-page Site Audits**, **Rank Tracking** (including BYO SE Ranking Live SERPs & Keyword Intel), **Content Gap & Briefs**, **Project Action Plans**, **AI Answers visibility checks** (Claude, ChatGPT, Azure OpenAI & BYO Perplexity Sonar), and live **Google Search Console / Bing / Yandex Webmaster** + **Outreach** integrations. REST API calls are billed per call with no monthly minimum; MCP & workspace features unlock with a free key or plan.
+SEO & Search Operations platform for developers, agencies, and AI agents — combining pre-processed [Common Crawl](https://commoncrawl.org/) link/domain intelligence, **160 MCP tools** (**149 OAuth** / **160 API key** on `mcp.rankparse.com`, plus **31 read-only OAuth tools** on `connect.rankparse.com`), **6 guided SEO Playbooks**, **multi-page Site Audits**, **Rank Tracking** (including BYO **DataForSEO & SE Ranking Data Wallet** live SERPs & keyword intel), **Content Gap & Briefs**, **Project Action Plans**, **AI Answers visibility checks** (Claude, ChatGPT, Azure OpenAI & BYO Perplexity Sonar), and live **Google Search Console / Bing / Yandex Webmaster** + **Outreach** integrations. REST API calls are billed per call with pay-as-you-go non-expiring credits (100 free to start) plus optional Pro ($15/mo), Agency ($59/mo), and $199 Lifetime plans.
 
 - **Docs:** https://rankparse.com/docs
 - **Dashboard:** https://rankparse.com/dashboard
@@ -15,7 +15,7 @@ All endpoints require an `X-API-Key` header with a key in `rp_...` format. Get a
 
 On RapidAPI, authentication is handled by the gateway — include your `X-RapidAPI-Key` as usual.
 
-The MCP server has two endpoints. The OAuth connector needs no key; the full server does (see [MCP Server](#mcp-server)).
+The MCP server has two endpoints. The OAuth read-only connector needs no key; `mcp.rankparse.com/mcp` supports both OAuth (149 tools) and `X-API-Key` (all 160 tools) (see [MCP Server](#mcp-server)).
 
 ---
 
@@ -77,7 +77,8 @@ These endpoints fetch the target URL live at request time.
 | `GET /v1/page-seo` | Full SEO audit: meta tags, Open Graph, JSON-LD, hreflang, headings, image alt coverage, internal/external links, word count | 3 |
 | `GET /v1/site-health` | HTTPS enforcement, HSTS, security headers, robots.txt, sitemap availability | 2 |
 | `GET /v1/sitemap` | Discover and parse a domain's sitemap — returns URLs with lastmod, changefreq, priority | 2 |
-| `GET /v1/tech-stack` | Server software, CMS, and framework signals from HTTP headers and meta tags | 2 |
+| `GET /v1/tech-stack` | Server software, CMS, and framework signals from live fetch + link graph | 2 |
+| `GET /v1/site-platform` | Single-fetch platform detection (WordPress, Wix, Shopify, etc.) + add-ons | 1 |
 | `GET /v1/page-performance` | Google PageSpeed Insights — Lighthouse scores and Core Web Vitals (LCP, CLS, TBT, FCP) | 3 |
 
 ### Cross-Domain Intelligence
@@ -87,15 +88,19 @@ These endpoints fetch the target URL live at request time.
 | `GET /v1/domain-overlap` | Domains linking to 2–5 of your specified targets | 5 |
 | `GET /v1/link-intersect` | Domains linking to both `domain_a` and `domain_b` | 5 |
 | `GET /v1/competitor-gap` | Domains linking to a competitor but not to you | 5 |
+| `GET /v1/roundups` | List-style roundup/comparison pages linking to 2+ competitors | 5 |
 | `GET /v1/similar-domains` | Domains sharing link sources — topical proximity signal | 5 |
+| `GET /v1/competitor-compare` | Side-by-side authority, backlinks & gap comparison (up to 4 competitors) | 10 |
 
 ### Power Endpoints
 
 | Endpoint | Description | Credits |
 |---|---|---|
 | `GET /v1/link-audit` | Composite link quality score, anchor profile breakdown, risk flags, outbound concentration | 8 |
+| `GET /v1/broken-backlinks` | Inbound link prospects returning broken/dead target URLs | 8 |
 | `GET /v1/site-explorer` | Backlinks + authority + top pages + anchor text in a single call | 10 |
 | `POST /v1/batch` | Backlinks for up to 50 domains in one request | 2 per domain |
+| `POST /v1/link-context` | Fetch live referring-page context around a link | 1 per page read |
 
 ---
 
@@ -300,7 +305,7 @@ All errors return JSON with `error`, `code`, and `message` fields.
 
 ## Pricing
 
-Credits are the billing unit. Starting at **$0.009 per credit**. Credits never expire. No subscription, no monthly minimum.
+Credits are the billing unit, from **$0.006 to $0.01 per credit** ($10 / 1,000, $80 / 10,000, $600 / 100,000; 100 free to start). Purchased credits never expire. Optional **Pro** ($15/mo, 3,000 monthly credits), **Agency** ($59/mo, 15,000 monthly credits), and **$199 Lifetime** (100,000 credits) plans add workspace limits, Data Wallet, scheduled site audits, and AI visibility features.
 
 Purchase at [rankparse.com/pricing](https://rankparse.com/pricing).
 
@@ -308,25 +313,25 @@ Purchase at [rankparse.com/pricing](https://rankparse.com/pricing).
 
 ## MCP Server
 
-The same lookups — plus full search workflow tools that raw data APIs do not include — are available over MCP so Claude, ChatGPT, Claude Code, Cursor, and Windsurf can audit sites, inspect Search Console/Bing/Yandex data, track rankings, check AI answers, and draft outreach end-to-end. There are two endpoints:
+The same lookups — plus full search workflow tools that raw data APIs do not include — are available over MCP so Claude, ChatGPT, Claude Code, Cursor, and Windsurf can audit websites, inspect Search Console/Bing/Yandex data, track rankings, check AI answers, use Data Wallet (BYO DataForSEO & SE Ranking), and draft outreach end-to-end. There are two endpoints:
 
 | | OAuth connector | Full server |
 |---|---|---|
 | **URL** | `https://connect.rankparse.com/mcp` | `https://mcp.rankparse.com/mcp` |
-| **Sign-in** | OAuth: Claude or ChatGPT signs in to RankParse. **No API key.** | `X-API-Key: rp_...` header. **Key required.** |
-| **Tools** | 28 read-only tools (backlinks, authority, traffic, websites, proposals, reports read) | **157 tools** + **6 SEO Playbooks** (`seo_audit`, `competitor_analysis`, `keyword_research`, `link_prospecting`, `ai_visibility_audit`, `weekly_report`) |
-| **Highlights** | Read-only SEO research from Claude or ChatGPT | Everything in the connector plus multi-page **Site Audits**, **GSC / Bing / Yandex Webmaster**, **Rank Tracking**, **Data Wallet & Live SERP**, **Content Gap & Briefs**, **Unified Action Plan**, **AI Answers**, **Google Ads**, **Site Context** memory, **Weekly Client Reports**, **Gmail Outreach**, **IndexNow**, and **Approval Inbox** |
-| **Use it for** | Read-only SEO research from browser-based AI chat | Claude Code, Cursor, Windsurf, Hermes, and any client supporting `X-API-Key` headers |
+| **Sign-in** | OAuth: Claude or ChatGPT signs in to RankParse. **No API key.** | OAuth (**149 tools**) or `X-API-Key: rp_...` (**all 160 tools**). |
+| **Tools** | **31 read-only tools** (backlinks, authority, site-platform, roundups, broken-backlinks, link-context, competitor-compare, websites, proposals/reports read) | **160 tools** (**123 read-only, 37 writes, 4 destructive**) + **6 SEO Playbooks** (`seo_audit`, `competitor_analysis`, `keyword_research`, `link_prospecting`, `ai_visibility_audit`, `weekly_report`) |
+| **Highlights** | Read-only SEO research from browser-based AI chat | Everything in the connector plus multi-page **Site Audits**, **GSC / Bing / Yandex Webmaster**, **Rank Tracking**, **Data Wallet (DataForSEO & SE Ranking)**, **Content Gap & Briefs**, **Unified Action Plan**, **AI Answers**, **Google Ads**, **Site Context** memory, **Weekly Client Reports**, **Gmail Outreach**, **IndexNow**, and **Approval Inbox** |
+| **Use it for** | Focused read-only SEO research from browser-based AI chat | Full-workflow Claude & ChatGPT custom OAuth connectors, Claude Code, Cursor, Windsurf, Hermes, and any client supporting `X-API-Key` headers |
 
-**Claude and ChatGPT** (no key): add `https://connect.rankparse.com/mcp` as a custom connector and sign in when asked. Do not put an API key in a connector URL.
+**Claude and ChatGPT** (no key): add `https://connect.rankparse.com/mcp` (31 read-only tools) or `https://mcp.rankparse.com/mcp` (149 OAuth tools) as a custom connector and sign in when asked. Do not put an API key in a connector URL.
 
-**Claude Code, Cursor, Windsurf** (key):
+**Claude Code, Cursor, Windsurf** (key, all 160 tools):
 ```
 https://mcp.rankparse.com/mcp
 Header: X-API-Key: rp_your_key_here
 ```
 
-Setup guide and complete 157-tool catalog: [rankparse.com/docs/mcp](https://rankparse.com/docs/mcp)
+Setup guide and complete 160-tool catalog: [rankparse.com/docs/mcp](https://rankparse.com/docs/mcp)
 
 ---
 
