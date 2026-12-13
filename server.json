@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.abhibavishi/rankparse-mcp",
-  "description": "SEO data, Search Console/Bing/Yandex search analytics, multi-page site audits, AI answer tracking, BYO Data Wallet (DataForSEO & SE Ranking) live SERPs & keyword intelligence, content briefs, action plans, and workflow playbooks for AI agents. 31 read-only tools on the connector (connect.rankparse.com), or 160 tools on mcp.rankparse.com (149 over OAuth, all 160 with an API key).",
+  "description": "SEO data, Search Console/Bing/Yandex search analytics, multi-page site audits, AI answer tracking, BYO Data Wallet (DataForSEO & SE Ranking) live SERPs & keyword intelligence, content briefs, action plans, and workflow playbooks for AI agents. 31 read-only tools on the connector (connect.rankparse.com), or 179 tools on mcp.rankparse.com (168 over OAuth, all 179 with an API key).",
   "version": "1.1.0",
   "repository": {
     "url": "https://github.com/Rankparse/rankparse-mcp",
@@ -19,8 +19,8 @@
       "environmentVariables": [
         {
           "name": "RANKPARSE_API_KEY",
-          "description": "RankParse API key (rp_...) for all 160 tools on mcp.rankparse.com (optional when using OAuth, which exposes 149 tools; connect.rankparse.com exposes 31 read-only OAuth tools). Get one at rankparse.com/dashboard.",
-          "isRequired": true,
+          "description": "RankParse API key (rp_...) for mcp.rankparse.com. Optional: you can sign in with OAuth instead (168 tools); a key gives all 179, including AI Answers and Zeekeo. Get one at rankparse.com/dashboard.",
+          "isRequired": false,
           "format": "string",
           "isSecret": true
         }
